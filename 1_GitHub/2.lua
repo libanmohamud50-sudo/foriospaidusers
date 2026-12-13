@@ -1353,14 +1353,8 @@ end)()
                 -- Restore the saved key so returning users never paste again.
                 if type(key)=="string" and key~="" then d.Input:SetText(key) else d.Input:SetText("") end
                 -- Input-specific native style; TextBlock-only methods stay unused.
-                -- Black capsule with a blank password mask: no key, no dots.
-                local fg=color(255,255,255,1);local bg=color(0,0,0,1)
-                pcall(function()
-                    if type(d.Input.SetIsPassword)=="function" then d.Input:SetIsPassword(true) end
-                    d.Input.IsPassword=true
-                    if type(d.Input.SetPasswordChar)=="function" then d.Input:SetPasswordChar(" ") end
-                    d.Input.PasswordChar=" "
-                end)
+                -- Visible key input, matching the version that works with Hamse's key.
+                local fg=color(255,255,255,1);local bg=color(0,0,0,0)
                 local inputStyle=member(d.Input,"WidgetStyle")
                 if inputStyle then
                     if type(inputStyle)=="table" then local copy={};for k,v in pairs(inputStyle) do copy[k]=v end;inputStyle=copy end
@@ -1390,9 +1384,9 @@ end)()
                 end
                 local setForeground=member(d.Input,"SetForegroundColor")
                 if type(setForeground)=="function" then setForeground(d.Input,fg) end
-                pcall(function() d.Input:SetHintText("Paste your key — it stays hidden") end)
+                pcall(function() d.Input:SetHintText("Paste your license key here") end)
                 visibility(d.Input,enums.Visible);add(d.Input,172,120,W-196,30,8,true)
-                d.Hint=text("Key is hidden on this device",166,160,W-192,16,10,burgundy,7,true,false)
+                d.Hint=text("Your key is saved automatically",166,160,W-192,16,10,burgundy,7,true,false)
                 pill(166,182,W-192,26,gold,4,16)
                 pill(169,185,W-198,20,header,5,16)
                 rect(174,189,4,12,color(176,44,60),6)
@@ -1595,22 +1589,15 @@ end)()
                         if record.Seed==L.Seed and record.Key~="" then L.Key=record.Key;break end
                     end
                 end
-                -- Last resort: the plaintext backup written on the last attempt.
-                if L.Key=="" and type(L.LoadPlainKey)=="function" then
-                    L.Key=L.LoadPlainKey() or ""
-                end
                 L.IdentityPinned=true;L.IdentityPersisted=true;L.HasIdentityRecord=first.Identity
                 L.IdentityError=nil;L.Dirty=true
                 L.Diagnostics.Identity=first.Identity and "restored" or "legacy_migration"
                 return true
             end
             if #issues>0 then
-                local plain=type(L.LoadPlainKey)=="function" and L.LoadPlainKey() or ""
-                if plain~="" then L.Key=plain;L.IdentityError=nil;L.Diagnostics.Identity="plain_key_recovery";return true end
                 L.IdentityError="DEVICE_CACHE_RECOVERY_REQUIRED";L.Diagnostics.Identity="recovery_required";return false
             end
             L.IdentityError=nil;L.Diagnostics.Identity="new_install"
-            if L.Key=="" and type(L.LoadPlainKey)=="function" then L.Key=L.LoadPlainKey() or "" end
             return true
         end
         local function payload(key,seed)
@@ -1704,7 +1691,6 @@ end)()
                 L.Status=message;L.Pending=phase=="pending"
                 if phase=="active" then
                     L.Authorized=true;L.Key=L.AttemptKey or L.Key;L.Save()
-                    if type(L.SavePlainKey)=="function" then pcall(L.SavePlainKey,L.Key) end
                     if _G.g_vipserver_LoadExtraSettings then pcall(_G.g_vipserver_LoadExtraSettings) end
                     destroy(L.LoginUI);L.LoginUI=nil
                 else L.Authorized=false end
@@ -1725,7 +1711,6 @@ end)()
             if L.Authorized or L.Pending then return false end
             L.AutoTried=true
             L.AttemptKey=type(key)=="string" and key:match("^%s*(.-)%s*$") or ""
-            if L.AttemptKey~="" and type(L.SavePlainKey)=="function" then pcall(L.SavePlainKey,L.AttemptKey) end
             local ok,result=pcall(L.Auth.Login,L.AttemptKey)
             if not ok then L.Status="Login could not start";L.Pending=false;L.NeedsUpdate=true;wake();return false end
             return result
@@ -1745,12 +1730,6 @@ end)()
                 return
             end
             local p=parent()
-            -- Saved key present: verify it automatically once per process so
-            -- the returning user does not need to paste anything.
-            if not L.Pending and not L.AutoTried and type(L.Key)=="string" and L.Key~="" then
-                L.AutoTried=true
-                L.Login(L.Key)
-            end
             if L.LoginUI and (not valid(L.LoginUI.Container) or p~=L.LoginUI.Parent) then destroy(L.LoginUI);L.LoginUI=nil end
             if not L.LoginUI then
                 local d=UI.Build("login",L.Key,L.Status,L.Login)
