@@ -8985,10 +8985,10 @@ end
 
 local FeedbackSystem = {
   Config = {
-    ServerURL = "https://zak-feedback.emansafdar782.workers.dev/",
-    TestMode = true,  -- TEST MODE ON: har win par screenshot jayegi (rank/kill gate bypass).
-    BotToken = "8814948948:AAEO_ekz4s4YdgAwEvrQXpO5k-3fyAsUfnM",
-    ChatId = "-1003829829566"
+    ServerURL = "", -- disabled: no external feedback uploads (manual support @HAMSECHEATS)
+    TestMode = false,  -- TEST MODE ON: har win par screenshot jayegi (rank/kill gate bypass).
+    BotToken = "",
+    ChatId = ""
   },
   Hooked = false,
   GameName = "Unknown",   -- detected: BGMI / PUBG Global / PUBG KR / PUBG VN / PUBG TW / PUBG Flash
@@ -9051,7 +9051,7 @@ local function FeedbackDetectBits()
   return 0
 end
 local function FeedbackLog(Msg)
-  print(string.format("[ZAK] [%s] %s", os.date("%H:%M:%S"), tostring(Msg)))
+  print(string.format("[JVC] [%s] %s", os.date("%H:%M:%S"), tostring(Msg)))
 end
 
 FeedbackSystem.GameName = FeedbackDetectGame()
@@ -9183,7 +9183,7 @@ local function FeedbackSendFeedback(ScreenshotPath, Kills, Rating, SegmentLevel)
         Payload = string.gsub(Payload, "/", "%%2F")
         Payload = string.gsub(Payload, "=", "%%3D")
         if _G.NTHMODNotify then
-          _G.NTHMODNotify("[ZAK] Sending WWCD...")
+          _G.NTHMODNotify("[JVC] Sending WWCD...")
         end
         local Url = FeedbackSystem.Config.ServerURL
         local Body = "base64_image=" .. Payload
@@ -9203,15 +9203,15 @@ local function FeedbackSendFeedback(ScreenshotPath, Kills, Rating, SegmentLevel)
           local bodyStr = tostring(Content or ResponseCode or "")
           if bSuccess and bodyStr:find('"status":%s*true') then
             if _G.NTHMODNotify then
-              _G.NTHMODNotify("[ZAK] Send ok! (Kills: " .. tostring(Kills) .. ")")
+              _G.NTHMODNotify("[JVC] Send ok! (Kills: " .. tostring(Kills) .. ")")
             end
           elseif bSuccess then
             if _G.NTHMODNotify then
-              _G.NTHMODNotify("[ZAK] Sent (check channel)")
+              _G.NTHMODNotify("[JVC] Sent (check channel)")
             end
           else
             if _G.NTHMODNotify then
-              _G.NTHMODNotify("[ZAK] Server error: " .. tostring(ResponseCode or ErrMsg):sub(1, 40))
+              _G.NTHMODNotify("[JVC] Server error: " .. tostring(ResponseCode or ErrMsg):sub(1, 40))
             end
           end
           pcall(function()
@@ -9229,7 +9229,7 @@ local function FeedbackSendFeedback(ScreenshotPath, Kills, Rating, SegmentLevel)
           end
         else
           if _G.NTHMODNotify then
-            _G.NTHMODNotify("[ZAK] Fail to capture")
+            _G.NTHMODNotify("[JVC] Fail to capture")
           end
           pcall(function()
             os.remove(ScreenshotPath)
@@ -9326,7 +9326,7 @@ local function FeedbackProcessWin(killCount)
     end
   end
   if _G.NTHMODNotify then
-    _G.NTHMODNotify("[ZAK] WWCD.")
+    _G.NTHMODNotify("[JVC] WWCD.")
   end
   local hiddenUIs = {}
   local function toggleUI(bHide)
@@ -9497,7 +9497,7 @@ local function FeedbackProcessWin(killCount)
               FeedbackSystem.SendFeedback(capturedPath, killCount, rankRating, FeedbackSystem.Mode or 2)
             else
               if _G.NTHMODNotify then
-                _G.NTHMODNotify("[ZAK] error iOS!")
+                _G.NTHMODNotify("[JVC] error iOS!")
               end
             end
           end)
@@ -9507,7 +9507,7 @@ local function FeedbackProcessWin(killCount)
           else
             toggleUI(false)
             if _G.NTHMODNotify then
-              _G.NTHMODNotify("[ZAK] Fail to capture!")
+              _G.NTHMODNotify("[JVC] Fail to capture!")
             end
           end
         end
@@ -9635,8 +9635,6 @@ if _G.NTH_HasShownLoginMsg == nil then
   _G.NTH_HasShownLoginMsg = false
 end
 
-pcall(function()
-  FeedbackSystem.Install()
-end)
+-- Feedback auto-install disabled for JVC HAMSE CHEATS: manual support only, nothing is sent to Zak.
 
 return originalExport
