@@ -1,5 +1,6 @@
 {
   "name": "foriospaidusers",
+  "account_id": "807a162288aecb75491c4f64d37276b7",
   "main": "worker.mjs",
   "compatibility_date": "2026-10-19",
   "workers_dev": true,
@@ -11,16 +12,3 @@
     }
   ]
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
